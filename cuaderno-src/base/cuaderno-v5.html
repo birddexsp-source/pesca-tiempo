@@ -3136,7 +3136,7 @@ function renderHoy(){
   h+=act.length?act.map(function(G){return siteCard(G,P)}).join(''):'<div class="notice">Todos tus spots están por investigar.</div>';
   h+='<div class="hleg"><span><i style="background:#3ddc97"></i>Te encaja</span><span><i style="background:#f2b84b"></i>Puede</span><span><i style="background:#ff8f6b"></i>Justo</span><span><i style="background:#58a8ff"></i>Buen momento para observar</span></div>';
   if(P.pend.length){
-    h+='<div class="sect"><h2>Por investigar</h2><span>'+P.pend.length+' pendientes · próximos a vigilar</span></div><div class="ppends">'+P.pend.slice().sort(function(a,b){return (b.best?b.best.avg:0)-(a.best?a.best.avg:0)}).map(function(E){return pendCard(E,P)}).join('')+'</div>';
+    h+='<div class="sect"><h2>Por investigar</h2><span>'+P.pend.length+' pendientes · próximos a vigilar</span></div><div class="ppends">'+P.pend.slice().sort(function(a,b){return ((b.site&&b.site.prox)?1:0)-((a.site&&a.site.prox)?1:0)||(b.best?b.best.avg:0)-(a.best?a.best.avg:0)}).map(function(E){return pendCard(E,P)}).join('')+'</div>';
   }
   var nod=P.S.filter(function(E){return !E.pending&&!E.M.any});
   if(nod.length)h+='<p class="hint pnote">'+nod.length+(nod.length===1?' spot aún no tiene':' spots aún no tienen')+' datos propios ('+nod.map(function(E){return esc(E.s.name)}).join(', ')+'). Se puntúan con valores genéricos hasta que apuntes una salida allí con tus sensaciones.</p>';
@@ -4385,7 +4385,7 @@ function swEdit(i){var m=SW.doc.marks[i]; if(!m)return; SW.m=Object.assign({isNe
 async function swSaveMark(){
   var m=SW.m; if(!m)return;
   if(m.lat==null){toast('Aún sin ubicación: espera al GPS o márcalo en el mapa');return}
-  var rec={id:m.id,time:m.time,ts:m.ts||Date.now(),lat:m.lat,lon:m.lon,acc:m.acc==null?null:m.acc,name:(m.name||'').trim(),photos:m.photos.slice(),waveV:m.waveV||null,windV:m.windV||null,tideV:m.tideV||null,need:m.need.slice(),imp:(m.imp||'').trim()};
+  var rec={id:m.id,time:m.time,ts:m.ts||Date.now(),lat:m.lat,lon:m.lon,acc:m.acc==null?null:m.acc,name:(m.name||'').trim(),photos:m.photos.slice(),waveV:m.waveV||null,windV:m.windV||null,tideV:m.tideV||null,need:m.need.slice(),imp:(m.imp||'').trim(),audios:(m.audios||[]).map(function(x){return Object.assign({},x)})};
   if(m.idx!=null&&SW.doc.marks[m.idx])SW.doc.marks[m.idx]=rec;else SW.doc.marks.push(rec);
   SW.m=null;
   var ok=await swSave();
@@ -4408,7 +4408,7 @@ function swOrder(id){
   d.stops=marks.map(function(m){
     var nr=m.lat!=null?nearestSpot(m.lat,m.lon,25):null, s0=nr&&nr.s;
     var nt=swNeedTxt(m);
-    return newStop({spotId:s0?s0.id:'',name:s0?s0.name:(m.name||''),lat:s0?s0.lat:m.lat,lon:s0?s0.lon:m.lon,desc:s0?s0.notes||'':'',descOrig:s0?s0.notes||'':'',tFrom:m.time||'',waveV:m.waveV||null,windV:m.windV||null,tideV:m.tideV||null,photos:(m.photos||[]).slice(),need:(m.need||[]).slice(),imp:(nt?'Le falta: '+nt+'. ':'')+(m.imp||'')});
+    return newStop({spotId:s0?s0.id:'',name:s0?s0.name:(m.name||''),lat:s0?s0.lat:m.lat,lon:s0?s0.lon:m.lon,desc:s0?s0.notes||'':'',descOrig:s0?s0.notes||'':'',tFrom:m.time||'',waveV:m.waveV||null,windV:m.windV||null,tideV:m.tideV||null,photos:(m.photos||[]).slice(),need:(m.need||[]).slice(),imp:(nt?'Le falta: '+nt+'. ':'')+(m.imp||'')+vzTxt(m)});
   });
   var site=S.siteId?siteOf(S.siteId):null;
   if(!site&&S.siteName){site=sites.filter(function(x){return norm(x.name)===norm(S.siteName)})[0]||null}

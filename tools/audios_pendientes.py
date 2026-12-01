@@ -2,6 +2,7 @@
 """Transcribe los audios de notas de voz del cuaderno que aún no tienen texto.
 Uso: python3 audios_pendientes.py [/ruta/pesca-datos] [--escribir]
 - Lee data/trips/*.json y busca eventos type=note con audio y sin 'text'.
+- También data/sites, data/spots y data/barridos: audios=[{id,t}] del sitio/spot/barrido y de cada punto (marks[].audios) sin 'text'.
 - Convierte blobs/<id> (webm) a 16 kHz y los transcribe con Whisper small (sherpa-onnx, offline).
 - Sin --escribir solo imprime (id de audio, hora, duración, texto bruto). Con --escribir guarda 'text' (bruto, marcado) en el evento y sube 'u'.
 La interpretación (descripción, spots, equipo) la hace Claude leyendo la salida; esto es solo la parte mecánica."""
@@ -41,3 +42,27 @@ for fn in sorted(glob.glob(R + '/data/trips/*.json')):
         if ESC: e['text'] = txt; changed = True
     if ESC and changed:
         doc['u'] = int(time.time() * 1000); json.dump(doc, open(fn, 'w'), ensure_ascii=False, separators=(',', ':'))
+
+# ---- audios de sitios, spots y barridos (campo audios=[{id,t,text?}]) ----
+def audios_de(d):
+    out = [('', a) for a in (d.get('audios') or [])]
+    for m in d.get('marks') or []:
+        out += [('punto «%s» · ' % (m.get('name') or m.get('time') or '?'), a) for a in (m.get('audios') or [])]
+    return out
+for col in ('sites', 'spots', 'barridos'):
+    for fn in sorted(glob.glob('%s/data/%s/*.json' % (R, col))):
+        doc = json.load(open(fn)); d = doc.get('d')
+        if not d: continue
+        pend = [(l, a) for l, a in audios_de(d) if a.get('id') and not a.get('text')]
+        if not pend: continue
+        print('\n== %s/%s · %s' % (col, os.path.basename(fn)[:-5], d.get('name') or d.get('siteName') or d.get('date')))
+        changed = False
+        for l, a in pend:
+            b = R + '/blobs/' + a['id']; hh = datetime.datetime.fromtimestamp((a.get('t') or 0) / 1000, tz).strftime('%d/%m %H:%M')
+            if not os.path.exists(b) or os.path.getsize(b) < 1000:
+                print('  %s%s  [audio vacío o sin subir: %s]' % (l, hh, a['id'][:6])); continue
+            dur, txt = trans(b)
+            print('  %s%s (%s, %.0f s): %s' % (l, hh, a['id'][:6], dur, txt))
+            if ESC: a['text'] = txt; changed = True
+        if ESC and changed:
+            doc['u'] = int(time.time() * 1000); json.dump(doc, open(fn, 'w'), ensure_ascii=False, separators=(',', ':'))
