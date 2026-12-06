@@ -26,7 +26,7 @@ module.exports = {
       t.ok('para la próxima salida (previsión de poca mar) avisa del bajo para mar plato', /Para tu próxima salida/.test(x.txt) && /Mar plato y agua clara/.test(x.txt.split('Qué cambiar según la situación')[0]), x.txt.slice(0, 300));
       t.ok('trae ajustes por situación, ideas contrastadas, mitos y cosas por contrastar', /Qué cambiar según la situación/.test(x.txt) && /Lo que casi todos dicen/.test(x.txt) && /Mitos/.test(x.txt) && /Para contrastar con tus salidas/.test(x.txt));
       t.ok('más de 30 entradas desplegables', x.n >= 30, 'n=' + x.n);
-      t.ok('cita 8 fuentes distintas con enlace https', x.hrefs.length === 8 && x.hrefs.every(h => /^https:\/\//.test(h)), JSON.stringify(x.hrefs));
+      t.ok('cita 9 fuentes distintas con enlace https', x.hrefs.length === 9 && x.hrefs.every(h => /^https:\/\//.test(h)), JSON.stringify(x.hrefs));
       t.ok('dice cuántas fuentes coinciden y cuándo discrepan', /\d+ fuentes coinciden/.test(x.txt) && /Fuentes discrepan/.test(x.txt));
       t.ok('es honesto: no son millones de pescadores y los umbrales son orientativos', /No son los datos de millones de pescadores/.test(x.txt) && /orientativos/.test(x.txt));
       t.ok('contrasta con tus datos: con mar baja pescas menos (confirma)', /Tus datos lo confirman: Con mar de menos de 1 m pescas/i.test(x.txt) || /Tus datos lo confirman: Con ola de menos de 1 m pescas/i.test(x.txt), x.txt.slice(x.txt.indexOf('Tus datos'), x.txt.indexOf('Tus datos') + 200));

@@ -26,7 +26,7 @@ module.exports = {
       t.ok('trae menos plomo, masilla, bola de verdel y boya tensa', /menos plomo/i.test(x.txt) && /Masilla o cebo pesado, sin plomo/.test(x.txt) && /Bola con engodo de verdel en vez de sardina/.test(x.txt) && /boya tensa o al plomín/.test(x.txt));
       t.ok('con los números que dijiste: 10 g → 5 g y 1,5–2,5 m', /si el corcho aguanta 10 g, montar 5 g/.test(x.txt) && /1,5–2,5 m/.test(x.txt));
       t.ok('dice que es idea tuya, sin fuente contrastada', /Hipótesis tuya · por probar/.test(x.txt) && /Idea tuya, de vídeos de pesca/.test(x.txt));
-      t.ok('las fuentes con enlace siguen siendo 8 (la idea tuya no inventa enlace)', x.hrefs.length === 8 && x.hrefs.every(h => /^https:\/\//.test(h)), JSON.stringify(x.hrefs));
+      t.ok('las fuentes con enlace son 9 (8 + La Ruta del Sargo; la idea tuya no inventa enlace)', x.hrefs.length === 9 && x.hrefs.every(h => /^https:\/\//.test(h)), JSON.stringify(x.hrefs));
       t.ok('sale un ajuste nuevo «Mucha mar a corcho» entre los de situación', /Mucha mar a corcho \(≈1,5–2,5 m\)/.test(x.txt));
       t.ok('sin NaN ni undefined', !/NaN|undefined|\[object/.test(x.txt));
       await t.page.evaluate(() => { const h = Array.from(document.querySelectorAll('details[data-uk="lib"] h4')).find(e => /Hipótesis tuyas/.test(e.textContent)); const m = document.getElementById('main'); if (h && m) m.scrollTo({ top: m.scrollTop + h.getBoundingClientRect().top - 90, behavior: 'instant' }); const d = h && h.nextElementSibling && h.nextElementSibling.nextElementSibling; d && (d.open = true); }); await t.wait(500);

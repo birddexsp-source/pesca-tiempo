@@ -35,7 +35,7 @@ module.exports = {
       t.ok('«Mejor no ir» cita el viento de 25 kph de tu visita', /Mejor no ir/.test(adv) && /Roca turbia/.test(adv.split('Mejor no ir')[1] || '') && /viento 2[6-9]|viento 30/.test(adv), adv);
       await t.page.evaluate(() => document.querySelector('.pdays').scrollIntoView({ block: 'start' })); await t.wait(300); await t.shot(SHP + 'plan-arriba');
       const book = await t.page.evaluate(() => [...document.querySelectorAll('.mdh')].map(e => e.textContent));
-      t.eq('12 hipótesis en el libro', book.length, 12);
+      t.eq('13 hipótesis en el libro', book.length, 13);
       const H = (re) => book.find(x => re.test(x)) || '';
       t.ok('tomadilla vs cristal: lo confirman tus datos con las cifras', /Lo confirman/.test(H(/tomadilla rinde/)) && /Tomadilla1,3/.test(H(/tomadilla rinde/)) && /Cristal0,3/.test(H(/tomadilla rinde/)), H(/tomadilla rinde/));
       t.ok('barro: faltan datos y no se inventa un veredicto', /Faltan datos/.test(H(/chocolate/)));
