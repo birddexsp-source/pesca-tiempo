@@ -2,7 +2,7 @@
    Usa los docs de la colección forecast (uno por día, el último parte visto de ese día) y las salidas/capturas.
    Para cada salida: ola/viento del día y de los 3 días previos, días seguidos de mucha mar, última mar ≥3 m,
    agua, alga y peces. Los valores de días pasados son PREVISIÓN (GFS27), no medición. */
-var HI={q:'all'};
+var HI={site:''};
 function hiDay(iso){
   var f=forecast.find(function(x){return x.date===iso});
   if(!f||!f.samples||!f.samples.length)return null;
@@ -69,7 +69,12 @@ function renderHistorial(){
   var today=todayISO(),days=forecast.map(function(f){return f.date}).filter(function(d){return d&&/^\d{4}-\d\d-\d\d$/.test(d)}).sort().reverse();
   var byDate={};trips.forEach(function(t){(byDate[t.date]=byDate[t.date]||[]).push(t)});
   var tr=trips.filter(function(t){return t.date}).slice();
-  var h=seg;
+  var names=[];tr.forEach(function(t){var n=t.siteName||'';if(n&&names.indexOf(n)<0)names.push(n)});
+  names.sort(function(a,b){return a.localeCompare(b,'es')});
+  if(HI.site&&names.indexOf(HI.site)<0)HI.site='';
+  var chips='<div class="hisite"><button type="button" data-a="hi-site" data-s="" aria-pressed="'+(!HI.site)+'">Todos</button>'+names.map(function(n){return '<button type="button" data-a="hi-site" data-s="'+esc(n)+'" aria-pressed="'+(HI.site===n)+'">'+esc(n)+'</button>'}).join('')+'</div>';
+  if(HI.site)tr=tr.filter(function(t){return t.siteName===HI.site});
+  var h=seg+chips+(HI.site?'<p class="hint">Cada sitio se «toma» con una mar distinta (a unos les basta 1 m, a otros 3 m): compara las salidas de un mismo sitio, no entre sitios.</p>':'<p class="hint">Consejo: filtra por sitio; cada sitio se toma con una mar distinta, así que mezclarlos confunde.</p>');
   h+=hiLectura(tr);
   h+='<h3 class="hih">Antes de cada salida</h3>'+(tr.length?tr.map(hiTripCard).join(''):'<div class="notice">Aún no hay salidas.</div>');
   var fut=days.filter(function(d){return d>=today}).reverse(),pas=days.filter(function(d){return d<today});
@@ -79,6 +84,7 @@ function renderHistorial(){
     (pas.length>14?'<details><summary>Ver '+(pas.length-14)+' días más antiguos</summary>'+pas.slice(14).map(function(d){var x=hiDay(d);return x?hiRow(x,false,byDate[d]||[]):''}).join('')+'</details>':'')+'</div>';
   return '<section class="qcl">'+h+'</section>';
 }
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="hi-site"]');if(!b)return;HI.site=b.getAttribute('data-s')||'';renderMain()},true);
 var _hirc=renderCapturas;
 renderCapturas=function(){
   if(capView==='historial')return renderHistorial();
@@ -88,6 +94,7 @@ renderCapturas=function(){
 };
 (function(){
   var s=document.createElement('style');s.textContent=
+'.hisite{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px}.hisite button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 13px;font:600 13px var(--display)}.hisite button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}'+
 '.seg.s3{grid-template-columns:repeat(3,1fr)}.hih{margin:18px 4px 8px;font:700 15px var(--display)}'+
 '.hit2{width:100%;border-collapse:collapse;font-size:13px}.hit2 th{font:600 11px var(--mono);color:var(--muted);text-align:right;padding:4px 6px}.hit2 th:first-child,.hit2 td:first-child{text-align:left}.hit2 td{padding:6px;text-align:right;border-top:1px solid var(--line)}'+
 '.hitrip .hth{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}.hitrip .hth span{color:var(--muted);font-size:13px}.hitrip .hth em{margin-left:auto;font-style:normal;font-weight:700}'+

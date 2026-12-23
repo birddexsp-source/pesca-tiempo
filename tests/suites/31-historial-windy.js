@@ -26,6 +26,12 @@ module.exports = {
       t.ok('filas por día con ola, viento y marea', (await t.N('.hirow')) >= 4 && /▲15:50 4/.test(await t.T('main')));
       t.ok('sin desbordes', (await t.overflow()).length === 0, JSON.stringify(await t.overflow()));
     });
+    await t.case('Filtrar por sitio', async () => {
+      t.ok('hay chip de sitio', await t.has('[data-a="hi-site"][data-s="Matxitxako"]'));
+      await t.tap('[data-a="hi-site"][data-s="Matxitxako"]', 500);
+      t.ok('sigue en Historial con filtro activo', /compara las salidas de un mismo sitio/.test(await t.T('main')));
+      await t.tap('[data-a="hi-site"][data-s=""]', 400);
+    });
     await t.shot('31-historial');
   }
 };
