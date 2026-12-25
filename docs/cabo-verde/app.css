@@ -236,3 +236,31 @@ h3{font:600 15px var(--display);margin:16px 0 8px}
 .duo .dif{display:block;border-top:1px solid var(--line);margin-top:8px;padding-top:6px;font-size:13px}
 .f a{color:var(--teal)}
 .hoja{padding-bottom:0}
+
+/* leyenda que se toca y lupa */
+.lam li button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:40px}.lam li button span{flex:1}.lam li button em{font-style:normal;color:var(--muted);font-size:18px}
+#lupa{position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;flex-direction:column}
+#lupa header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+#lupa header b{font:800 17px var(--display)}#lupa header button{font-size:28px;color:#fff;width:40px;height:40px}
+#lupa .escenario{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
+#lupa .lienzo{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+#lupa .lienzo.seco{transition:none}
+#lupa .lienzo img{display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+#lupa .lienzo button{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 0 1.5px #000a;transform:scale(var(--inv,1));transition:transform .55s,width .3s,height .3s,margin .3s,opacity .3s}
+#lupa .lienzo button b{position:absolute;left:-12px;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#111;font:700 12px/22px var(--mono);text-align:center}
+#lupa.cerca .lienzo button{opacity:0;pointer-events:none}
+#lupa.cerca .lienzo button.on{opacity:1;width:110px;height:110px;margin:-55px 0 0 -55px}
+#lupa.cerca .lienzo button.on b{left:2px;top:2px}
+#lupa .panel{padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#0d1512}
+#lupa .cuenta{font-size:10px;color:#9fb0a6;text-transform:uppercase}
+#lupa .rasgo{font:700 18px/1.25 var(--display);border-left:4px solid var(--c);padding-left:10px;margin:6px 0 10px;min-height:46px}
+#lupa .numeros{display:flex;gap:8px;overflow-x:auto;align-items:center;margin-bottom:10px}
+#lupa .numeros button{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--c);color:var(--c);font:700 15px var(--mono)}
+#lupa .numeros button[aria-pressed=true]{background:var(--c);color:#111}
+#lupa .numeros .mini_{border-radius:9px;border-color:transparent;overflow:hidden;opacity:.5}#lupa .numeros .mini_:first-of-type{margin-left:0}
+#lupa .numeros .mini_[aria-pressed=true]{opacity:1;background:none;border-color:#fff}#lupa .mini_ img{width:100%;height:100%;object-fit:cover}
+#lupa .numeros .mini_:nth-child(1){margin-left:auto}
+#lupa .numeros button:not(.mini_)+.mini_{margin-left:auto}
+#lupa .paso{display:flex;gap:8px}#lupa .paso .btn{flex:1 1 0;min-width:0;width:auto;margin:0;white-space:nowrap;background:#1a2622;color:#fff;font-size:13px;padding-left:4px;padding-right:4px}#lupa .paso .pri{background:#2EB6A4;color:#06231F}
+@media (prefers-reduced-motion:reduce){#lupa .lienzo,#lupa .lienzo button{transition:none}}
+.lam i{pointer-events:auto;cursor:pointer}

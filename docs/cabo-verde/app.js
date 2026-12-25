@@ -137,7 +137,7 @@ function pinta(arriba){
 /* ---------- ficha y visor de fotos ---------- */
 function abreHoja(html){const h=$('hoja');h.innerHTML='<button class="x" data-x aria-label="Cerrar">×</button><div>'+html+'</div>';if(h.hidden){h.hidden=false;document.body.style.overflow='hidden';history.pushState({h:1},'')}h.scrollTop=0}
 function cierraHoja(){$('hoja').hidden=true;document.body.style.overflow='';pinta()}
-addEventListener('popstate',()=>{if($('visor')){$('visor').remove();return}if($('cel'))$('cel').remove();if(!$('hoja').hidden)cierraHoja();else if(pag==='id')ir('inicio')});
+addEventListener('popstate',()=>{if($('lupa')){$('lupa').remove();return}if($('visor')){$('visor').remove();return}if($('cel'))$('cel').remove();if(!$('hoja').hidden)cierraHoja();else if(pag==='id')ir('inicio')});
 function visor(e,n){
  const d=document.createElement('div');d.id='visor';
  d.innerHTML=`<button class="x" data-x aria-label="Cerrar">×</button><span class="cuantas"></span><div class="pista">${e[13].map(([k,a])=>`<figure><div><img loading="lazy" src="img/${k}.webp" alt="${esc(e[3])}"></div><figcaption>${esc(a)}</figcaption></figure>`).join('')}</div>`;
@@ -154,7 +154,56 @@ const dia=t=>{const d=new Date(t);return new Date(d-d.getTimezoneOffset()*6e4).t
 const COL=['#FFD23F','#3FD8C4','#FF7A59','#B98CFF','#8EE04A'];
 function guia(e){const g=(window.GUIA||{})[e[0]];if(!g)return '';
  return `<h4>Cómo distinguirlo</h4><p class="clave"><span class="mono">Mira primero</span>${esc(g.k)}</p>`+g.f.map(([k,m])=>{const a=(e[13].find(f=>f[0]===k)||[])[1]||'';
-  return `<figure class="lam"><button class="foto" data-marcas aria-label="Quitar o poner las marcas"><img loading="lazy" src="img/${k}.webp" alt="${esc(e[3])}">${m.map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--c:${COL[i%5]}"><b>${i+1}</b></i>`).join('')}</button><ol>${m.map((q,i)=>`<li style="--c:${COL[i%5]}"><b>${i+1}</b>${esc(q[2])}</li>`).join('')}</ol><figcaption>${esc(a)}</figcaption></figure>`}).join('')+'<p class="mono">Toca una foto para quitar las marcas.</p>'}
+  return `<figure class="lam" data-k="${k}"><button class="foto" data-lupa="-1" aria-label="Ver la foto de cerca"><img loading="lazy" src="img/${k}.webp" alt="${esc(e[3])}">${m.map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--c:${COL[i%5]}"><b>${i+1}</b></i>`).join('')}</button><ol>${m.map((q,i)=>`<li style="--c:${COL[i%5]}"><button data-lupa="${i}"><b>${i+1}</b><span>${esc(q[2])}</span><em aria-hidden="true">⌕</em></button></li>`).join('')}</ol><figcaption>${esc(a)}</figcaption></figure>`}).join('')+'<p class="mono">Toca un número para verlo de cerca.</p>'}
+/* ---------- lupa: cada número acerca la foto a esa característica ----------
+   Recorre todas las marcas de todas las fotos de la especie. La foto grande
+   (z/) se usa si está; si no, la normal. */
+const ZOOM=2.6;
+function lupa(e,clave,num){
+ const g=window.GUIA[e[0]],pasos=g.f.flatMap(([k,m])=>m.map((q,i)=>({k,i,x:q[0],y:q[1],t:q[2]})));
+ let k=clave,n=num<0?-1:pasos.findIndex(p=>p.k===clave&&p.i===num);
+ const d=document.createElement('div');d.id='lupa';
+ d.innerHTML=`<header><b>${esc(e[3])}</b><button data-x aria-label="Cerrar">×</button></header><div class="escenario"><div class="lienzo"></div></div>
+ <div class="panel"><p class="mono cuenta"></p><p class="rasgo" aria-live="polite"></p><div class="numeros"></div><div class="paso"><button class="btn" data-d="-1">‹ Anterior</button><button class="btn" data-todo>Foto entera</button><button class="btn pri" data-d="1">Siguiente ›</button></div></div>`;
+ document.body.appendChild(d);history.pushState({l:1},'');
+ const esc_=d.querySelector('.escenario'),l=d.querySelector('.lienzo');let puesta='',im;
+ function coloca(entera){
+  const W=esc_.clientWidth,H=esc_.clientHeight;if(!im.naturalWidth)return;
+  const f=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*f,h=im.naturalHeight*f,p=entera?null:pasos[n],z=p?ZOOM:1;
+  const eje=(T,t,c)=>t*z<=T?(T-t*z)/2:Math.min(0,Math.max(T-t*z,T/2-c/100*t*z));
+  l.style.width=w+'px';l.style.height=h+'px';
+  l.style.transform=`translate(${eje(W,w,p?p.x:50)}px,${eje(H,h,p?p.y:50)}px) scale(${z})`;
+  l.style.setProperty('--inv',1/z);
+ }
+ function pinta_(){
+  const p=pasos[n];if(p)k=p.k;
+  const mias=pasos.filter(q=>q.k===k);
+  if(puesta!==k){puesta=k;l.classList.add('seco');
+   l.innerHTML=`<img alt="${esc(e[3])}">`+mias.map(q=>`<button data-n="${q.i}" style="left:${q.x}%;top:${q.y}%;--c:${COL[q.i%5]}" aria-label="${esc(q.t)}"><b>${q.i+1}</b></button>`).join('');
+   im=l.querySelector('img');const pequena=`img/${k}.webp`;
+   /* primero entera y luego se acerca: así se ve de dónde sale el detalle */
+   im.onload=()=>{coloca(true);l.offsetWidth;setTimeout(()=>{l.classList.remove('seco');coloca()},250)};
+   im.onerror=()=>{im.onerror=null;im.src=pequena};im.src=`z/${k}.webp`;l.style.transform=''}
+  else coloca();
+  l.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!p&&+b.dataset.n===p.i));
+  d.classList.toggle('cerca',!!p);
+  d.querySelector('.cuenta').textContent=p?`Detalle ${n+1} de ${pasos.length}`:'Toca un número';
+  const q=d.querySelector('.rasgo');q.textContent=p?p.t:g.k;q.style.setProperty('--c',p?COL[p.i%5]:'var(--line)');
+  d.querySelector('.numeros').innerHTML=mias.map(m=>`<button data-n="${m.i}" style="--c:${COL[m.i%5]}" aria-pressed="${!!p&&p.i===m.i}">${m.i+1}</button>`).join('')+(g.f.length>1?g.f.map(([x],i)=>`<button class="mini_" data-foto_="${x}" aria-label="Foto ${i+1}" aria-pressed="${x===k}"><img src="img/${x}.webp" alt=""></button>`).join(''):'');
+ }
+ const anda=s=>{if(n<0){n=pasos.findIndex(p=>p.k===k);if(s<0)n=(n-1+pasos.length)%pasos.length}else n=(n+s+pasos.length)%pasos.length;pinta_()};
+ let x0=null,movido=false;
+ esc_.onpointerdown=ev=>{x0=ev.clientX;movido=false};
+ esc_.onpointerup=ev=>{if(x0!==null&&Math.abs(ev.clientX-x0)>50){movido=true;anda(ev.clientX<x0?1:-1)}x0=null};
+ d.onclick=ev=>{const t=ev.target.closest('button');
+  if(!t){if(!movido&&n>=0&&ev.target.closest('.escenario')){n=-1;pinta_()}return}
+  if('x' in t.dataset)history.back();
+  else if(t.dataset.n){n=pasos.findIndex(p=>p.k===k&&p.i===+t.dataset.n);pinta_()}
+  else if(t.dataset.foto_){k=t.dataset.foto_;n=-1;pinta_()}
+  else if('todo' in t.dataset){n=-1;pinta_()}
+  else if(t.dataset.d)anda(+t.dataset.d)};
+ pinta_();
+}
 function parecida(e,o,t){const b=BY[o];if(!b)return '';const G=window.GUIA||{};
  const lado=x=>`<div><img loading="lazy" src="${G[x[0]]?`img/${G[x[0]].f[0][0]}.webp`:img(x)}" alt=""><b>${esc(x[3])}</b>${G[x[0]]?`<small>${esc(G[x[0]].k)}</small>`:''}</div>`;
  return `<button class="duo" data-a="${o}"><span class="dos">${lado(e)}${lado(b)}</span><span class="dif">${t}</span></button>`}
@@ -179,7 +228,7 @@ function ficha(id){
  const h=$('hoja');
  h.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
   if('x' in t.dataset)history.back();
-  else if('marcas' in t.dataset)t.classList.toggle('limpia');
+  else if(t.dataset.lupa){const n=ev.target.closest('i'),k=t.closest('.lam').dataset.k;lupa(e,k,n?[...t.querySelectorAll('i')].indexOf(n):+t.dataset.lupa)}
   else if(t.dataset.foto)visor(e,+t.dataset.foto);
   else if(t.dataset.a)ficha(t.dataset.a);
   else if('ver1' in t.dataset)desbloquea(id);
@@ -263,7 +312,7 @@ async function descarga(){
  if(!('serviceWorker' in navigator)||!window.caches){estado('Este navegador no permite usarla sin conexión.');return}
  if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
  await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});navigator.storage?.persist?.();
- const c=await caches.open('cabo-fotos'),todas=[...E.map(mini),...E.flatMap(e=>e[13].map(f=>'img/'+f[0]+'.webp'))];
+ const c=await caches.open('cabo-fotos'),todas=[...E.map(mini),...E.flatMap(e=>e[13].map(f=>'img/'+f[0]+'.webp')),...Object.values(window.GUIA||{}).flatMap(g=>g.f.map(f=>'z/'+f[0]+'.webp'))];
  const ya=new Set((await c.keys()).map(r=>r.url)),faltan=todas.filter(u=>!ya.has(new URL(u,location.href).href));
  let listas=todas.length-faltan.length,fallos=0,i=0;
  const avance=()=>estado(`Descargando fotos para usarla sin conexión: ${listas} de ${todas.length}. No la cierres todavía.<progress max="${todas.length}" value="${listas}"></progress>`);
