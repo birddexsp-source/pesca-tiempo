@@ -214,3 +214,25 @@ h3{font:600 15px var(--display);margin:16px 0 8px}
 .posible{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding-bottom:9px;align-self:start}
 .posible img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.posible b{display:block;font:600 14px/1.2 var(--display);padding:7px 9px 0}.posible small{display:block;font-size:12px;color:var(--muted);padding:2px 9px 0;line-height:1.3}
 .posible i{position:absolute;left:8px;top:8px;background:var(--teal);color:var(--on-teal);border-radius:99px;font:700 10px var(--body);padding:2px 8px}
+
+/* cómo distinguirlo */
+.clave{background:var(--panel2);border-left:4px solid var(--gold);border-radius:12px;padding:10px 12px;font:600 17px/1.35 var(--display)}
+.clave .mono{display:block;margin-bottom:2px}
+.lam{margin:12px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lam .foto{display:block;width:100%;position:relative;padding:0;border:0;background:var(--panel2)}
+.lam img{display:block;width:100%;height:auto}
+.lam i{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border:3px solid var(--c);border-radius:50%;box-shadow:0 0 0 1.5px #000a,inset 0 0 0 1.5px #000a;pointer-events:none}
+.lam i b{position:absolute;left:-9px;top:-9px;width:19px;height:19px;border-radius:50%;background:var(--c);color:#101010;font:800 12px/19px var(--mono);font-style:normal;text-align:center;box-shadow:0 0 0 1px #000a}
+.lam .limpia i{display:none}
+.lam ol{list-style:none;padding:8px 12px 2px;margin:0}
+.lam li{display:flex;gap:9px;align-items:flex-start;padding:3px 0}
+.f .lam li::before{display:none}
+.lam li b{flex:none;width:19px;height:19px;border-radius:50%;background:var(--c);color:#101010;font:800 12px/19px var(--mono);text-align:center;margin-top:1px}
+.lam figcaption{font:400 9px var(--mono);color:var(--muted);padding:0 12px 8px}
+.duo{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;margin-top:10px;color:var(--text)}
+.duo .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.duo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.duo b{display:block;font:600 13px var(--display);margin-top:4px}.duo small{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+.duo .dif{display:block;border-top:1px solid var(--line);margin-top:8px;padding-top:6px;font-size:13px}
+.f a{color:var(--teal)}
+.hoja{padding-bottom:0}
