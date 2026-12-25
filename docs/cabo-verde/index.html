@@ -1,123 +1,15 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
 <title>Cromos de Cabo Verde</title>
-<meta name="claude:search" content="Álbum de cromos de la fauna de Cabo Verde: aves, peces, tortugas, delfines, tiburones y animales que se ven buceando. Cada ficha dice cómo reconocer la especie y se marca cuando la has visto. Cuaderno de campo y guía de identificación.">
+<meta name="claude:search" content="Álbum de cromos de la fauna de Cabo Verde que funciona sin conexión: aves, peces, tortugas, delfines, tiburones y animales que se ven buceando. Los cromos se desbloquean al verlos, con rareza, puntos, logros, diario y un test.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b6e86"><meta name="apple-mobile-web-app-capable" content="yes">
-<style>
-/* álbum de cromos marino: rejilla de fotos, sello coral al ver */
-:root{--fondo:#eef4f3;--carta:#ffffff;--tinta:#0f2a33;--suave:#547078;--mar:#0b6e86;--sello:#e2553d;--arena:#f4e3bd;--linea:#d5e2e1;--display:'Bricolage Grotesque',system-ui,sans-serif;--texto:'Figtree',system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#0a1a20;--carta:#122a32;--tinta:#e3f0ee;--suave:#8faeb3;--mar:#4cc3d6;--sello:#ff7a61;--arena:#3b3320;--linea:#22414a;color-scheme:dark}}
-:root[data-theme="dark"]{--fondo:#0a1a20;--carta:#122a32;--tinta:#e3f0ee;--suave:#8faeb3;--mar:#4cc3d6;--sello:#ff7a61;--arena:#3b3320;--linea:#22414a;color-scheme:dark}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--fondo);color:var(--tinta);font:16px/1.45 var(--texto);padding-bottom:84px}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--sello);outline-offset:2px}
-.w{max-width:900px;margin:0 auto;padding:0 16px}
-h1{font:800 30px/1.05 var(--display);padding-top:20px;text-wrap:balance}
-.sub{color:var(--suave);margin:4px 0 10px}
-.barra{height:10px;border-radius:9px;background:var(--linea);overflow:hidden}.barra i{display:block;height:100%;background:var(--sello)}
-.arriba{position:sticky;top:0;background:var(--fondo);z-index:2;padding:10px 0}
-#q{width:100%;background:var(--carta);border:1px solid var(--linea);border-radius:99px;padding:9px 16px}
-.chips{display:flex;gap:8px;margin-top:8px}
-.chips button{border:1px solid var(--linea);background:var(--carta);border-radius:99px;padding:5px 14px;font-size:14px}
-.chips button[aria-pressed=true]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
-h2{font:700 18px var(--display);margin:18px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
-h2 small{font:500 13px var(--texto);color:var(--suave)}
-.rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.c{position:relative;background:var(--carta);border:1px solid var(--linea);border-radius:14px;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 190px}
-.c>button.abre{display:block;width:100%;background:none;border:0;text-align:left}
-.c img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--linea)}
-.c b{display:block;padding:7px 9px 9px;font-size:14px;line-height:1.2;min-height:50px}
-.c .ojo{position:absolute;left:6px;top:6px;background:var(--arena);border-radius:99px;font-size:11px;font-weight:700;padding:2px 8px;pointer-events:none}
-.v{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#0006;color:#fff;font-weight:800;font-size:18px}
-.c.visto{border-color:var(--sello)}.c.visto .v{background:var(--sello)}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--carta);border-top:1px solid var(--linea);display:flex;z-index:3;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;padding:9px 2px 8px;font-size:13px;color:var(--suave);border-top:3px solid transparent}
-nav button span{display:block;font:700 15px var(--display);color:var(--tinta)}
-nav button[aria-pressed=true]{color:var(--mar);border-top-color:var(--mar)}
-dialog{margin:auto auto 0;width:100%;max-width:560px;max-height:92%;border:0;border-radius:22px 22px 0 0;background:var(--carta);color:var(--tinta);overflow:auto}
-dialog::backdrop{background:#000a}
-dialog img{width:100%;display:block;max-height:46vh;object-fit:contain;background:#06141a}
-.f{padding:14px 18px 26px}.f h3{font:800 24px/1.1 var(--display)}.f em{color:var(--suave)}
-.f h4{font:700 14px var(--texto);color:var(--mar);margin:14px 0 6px}
-.f ul{padding-left:18px}.f li{margin-bottom:4px}
-.nota{background:var(--arena);border-radius:12px;padding:9px 12px;margin-top:12px;font-size:15px}
-.acc{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-.acc button,.acc label{flex:1;text-align:center;border:1px solid var(--linea);border-radius:12px;padding:11px;background:var(--fondo);cursor:pointer}
-.acc .pri{background:var(--sello);border-color:var(--sello);color:#fff;font-weight:700}
-.cred{font-size:11px;color:var(--suave);margin-top:14px}
-.x{position:sticky;top:8px;float:right;margin:8px 8px -48px 0;width:40px;height:40px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:20px;z-index:2}
-.pie{color:var(--suave);font-size:13px;margin:26px 0 10px}
-.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#06141a;scrollbar-width:none}
-.car figure{flex:0 0 100%;min-width:0;scroll-snap-align:start;position:relative}.car img{height:46vh;max-height:420px}
-.car figcaption{position:absolute;left:0;right:0;bottom:0;background:#0009;color:#fff;font-size:10px;padding:3px 10px}
-.pts{text-align:center;font-size:12px;color:var(--suave);padding-top:6px}
-.datos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.datos span{background:var(--fondo);border:1px solid var(--linea);border-radius:99px;padding:3px 11px;font-size:13px}
-.par{display:flex;gap:10px;width:100%;text-align:left;background:var(--fondo);border:1px solid var(--linea);border-radius:12px;padding:8px;margin-bottom:8px;align-items:center}
-.par img{width:76px;height:62px;object-fit:cover;border-radius:8px;flex:none}.par b{display:block;font-size:14px}.par small{font-size:13px;color:var(--suave)}
-#desc{margin-top:10px;font-size:13px;color:var(--suave)}#desc progress{width:100%;height:6px;accent-color:var(--mar)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;700&display=swap">
-</head><body>
-<div class="w"><h1>Cromos de Cabo Verde</h1><p class="sub" id="cuenta"></p><div class="barra"><i id="barra"></i></div><div id="desc" aria-live="polite"></div></div>
-<div class="arriba"><div class="w"><input id="q" type="search" placeholder="Buscar: nombre o rasgo (rojo, rayas, pico…)" aria-label="Buscar">
-<div class="chips" id="chips"><button data-f="t" aria-pressed="true">Todos</button><button data-f="p">Por ver</button><button data-f="v">Vistos</button></div></div></div>
-<main class="w" id="lista"></main>
-<div class="w pie">No toques ni recojas animales, conchas ni corales. Fotos de iNaturalist con licencia libre; el autor sale en cada foto. Textos de AveDex y Wikipedia (CC BY-SA).</div>
-<nav id="nav"></nav>
-<dialog id="ficha"></dialog>
-<script src="data.js"></script>
-<script>
-const G=[['peces','Peces'],['aves','Aves'],['grandes','Grandes'],['bichos','Bichos']];
-const E=window.ESPECIES,$=i=>document.getElementById(i);
-const src=(id,n)=>'img/'+id+'_'+n+'.webp',portada=e=>src(e[0],e[13][0][0].split('_').pop());
-const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-let vistos={};try{vistos=JSON.parse(localStorage.getItem('cabo-vistos'))||{}}catch(e){}
-let grupo='peces',filtro='t';
-const guarda=()=>{try{localStorage.setItem('cabo-vistos',JSON.stringify(vistos))}catch(e){}};
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-/* foto propia: IndexedDB, y si no se puede, solo se pierde la foto, no la marca */
-const bd=()=>new Promise((ok,ko)=>{const r=indexedDB.open('cabo',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
-const foto=async(k,v)=>{const d=await bd();return new Promise(ok=>{const s=d.transaction('f',v?'readwrite':'readonly').objectStore('f');const r=v?s.put(v,k):s.get(k);r.onsuccess=()=>ok(r.result)})};
-function cuenta(){const n=E.filter(e=>vistos[e[0]]).length;$('cuenta').textContent=n+' de '+E.length+' vistos';$('barra').style.width=(100*n/E.length)+'%';
- $('nav').innerHTML=G.map(([k,t])=>{const a=E.filter(e=>e[1]==k);return `<button data-g="${k}" aria-pressed="${k==grupo}"><span>${a.filter(e=>vistos[e[0]]).length}/${a.length}</span>${t}</button>`}).join('')}
-function pinta(){const q=norm($('q').value.trim());
- const a=E.filter(e=>(q?norm(e[3]+' '+e[4]+' '+e[5]+' '+e[2]).includes(q):e[1]==grupo)&&(filtro=='t'||(filtro=='v')==!!vistos[e[0]]));
- const sec=new Map();a.forEach(e=>{if(!sec.has(e[2]))sec.set(e[2],[]);sec.get(e[2]).push(e)});
- $('lista').innerHTML=[...sec].map(([s,l])=>`<h2>${s}<small>${l.filter(e=>vistos[e[0]]).length}/${l.length}</small></h2><div class="rej">${l.map(e=>`<div class="c${vistos[e[0]]?' visto':''}"><button class="abre" data-a="${e[0]}"><img loading="lazy" src="img/${e[13][0][0]}.webp" alt=""><b>${e[3]}</b></button>${/no tocar|venen|urtic|peligros|aguij|quema|pincha|cuchilla|no meter|no pisar|tóxica/i.test(e[6])?'<span class="ojo">Ojo</span>':''}<button class="v" data-v="${e[0]}" aria-pressed="${!!vistos[e[0]]}" aria-label="Visto: ${e[3]}">✓</button></div>`).join('')}</div>`).join('')||'<p class="pie">'+(q?'Nada con eso. Prueba otra palabra.':filtro=='v'?'Aún no has marcado ninguno aquí.':'Todo visto aquí.')+'</p>'}
-function marca(id){if(vistos[id])delete vistos[id];else vistos[id]=new Date().toLocaleDateString('es');guarda();cuenta()}
-function ficha(id){const e=E.find(x=>x[0]==id),d=$('ficha'),n=e[13].length;
- const par=e[12].map(([o,t])=>{const p=E.find(x=>x[0]==o);return `<button class="par" data-p="${o}"><img src="img/${p[13][0][0]}.webp" alt=""><span><b>${p[3]}</b><small>${t}</small></span></button>`}).join('');
- d.innerHTML=`<button class="x" aria-label="Cerrar">×</button><div class="car" id="car">${e[13].map(([k,a])=>`<figure><img src="img/${k}.webp" alt="${e[3]}"><figcaption>${esc(a)}</figcaption></figure>`).join('')}</div>${n>1?`<div class="pts" id="pts">1 de ${n} · desliza para ver más</div>`:''}<div class="f"><h3>${e[3]}</h3><em>${e[4]}</em>
- <div class="datos"><span>Tamaño: ${e[7]}</span><span>${e[8]}</span>${e[9]?`<span>Euskera: ${e[9]}</span>`:''}</div>
- <h4>Se reconoce por</h4><ul>${e[5].split(';').map(t=>{t=t.trim();return '<li>'+t[0].toUpperCase()+t.slice(1)+'</li>'}).join('')}</ul>${e[6]?`<p class="nota">${e[6]}</p>`:''}
- ${par?'<h4>No lo confundas con</h4>'+par:''}${e[10]?`<h4>Sobre la especie</h4><p>${esc(e[10])}</p><p class="cred">${e[11]}</p>`:''}
- <div id="mia"></div><div class="acc"><button class="pri" id="bv">${vistos[id]?'Visto el '+vistos[id]+' · quitar':'Lo he visto'}</button><label for="fi">Añadir mi foto</label><input id="fi" type="file" accept="image/*" hidden></div></div>`;
- $('car').onscroll=ev=>{if($('pts'))$('pts').textContent=(Math.round(ev.target.scrollLeft/ev.target.clientWidth)+1)+' de '+n};
- d.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{d.close();ficha(x.dataset.p)});
- const mia=u=>{if(u&&$('mia'))$('mia').innerHTML=`<h4>Mi foto</h4><img src="${u}" alt="Mi foto">`};
- foto(id).then(mia).catch(()=>{});
- d.querySelector('.x').onclick=()=>d.close();
- $('bv').onclick=()=>{marca(id);pinta();d.close()};
- $('fi').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.8);mia(u);foto(id,u).catch(()=>{});if(!vistos[id]){marca(id);pinta();$('bv').textContent='Visto el '+vistos[id]+' · quitar'}};im.src=URL.createObjectURL(f)};
- d.showModal();d.scrollTop=0}
-$('lista').onclick=ev=>{const v=ev.target.closest('[data-v]'),a=ev.target.closest('[data-a]');
- if(v){const id=v.dataset.v;marca(id);v.parentNode.classList.toggle('visto',!!vistos[id]);v.setAttribute('aria-pressed',!!vistos[id])}else if(a)ficha(a.dataset.a)};
-$('nav').onclick=ev=>{const b=ev.target.closest('[data-g]');if(!b)return;grupo=b.dataset.g;$('q').value='';cuenta();pinta();scrollTo(0,0)};
-$('chips').onclick=ev=>{const b=ev.target.closest('[data-f]');if(!b)return;filtro=b.dataset.f;[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x==b));pinta()};
-$('q').oninput=pinta;
-$('ficha').onclick=ev=>{if(ev.target==$('ficha'))$('ficha').close()};
-cuenta();pinta();
-/* descarga completa: cada foto se guarda en el móvil; si se corta, sigue al volver a abrir */
-async function descarga(){const d=$('desc');if(!('serviceWorker' in navigator)||!window.caches){d.textContent='Este navegador no permite usarla sin conexión.';return}
- await navigator.serviceWorker.register('sw.js');if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
- const c=await caches.open('cabo-fotos'),todas=E.flatMap(e=>e[13].map(f=>'img/'+f[0]+'.webp'));
- const ya=new Set((await c.keys()).map(r=>r.url)),faltan=todas.filter(u=>!ya.has(new URL(u,location.href).href));
- let hechas=todas.length-faltan.length,fallos=0;
- const pon=()=>d.innerHTML=`Descargando fotos para usarla sin conexión: ${hechas} de ${todas.length}. No la cierres todavía.<progress max="${todas.length}" value="${hechas}"></progress>`;
- if(faltan.length){pon();let i=0;await Promise.all([1,2,3,4,5,6].map(async()=>{while(i<faltan.length){const u=faltan[i++];try{await c.add(u);hechas++}catch(e){fallos++}pon()}}))}
- await navigator.serviceWorker.ready;
- if(fallos){d.innerHTML=`Faltan ${fallos} fotos por descargar. <button id="re">Reintentar</button>`;$('re').onclick=descarga}else d.textContent='✓ Todo descargado: ya funciona sin conexión.'}
-descarga().catch(()=>{$('desc').textContent='No se ha podido descargar todo. Abre la app otra vez con conexión.'});
-</script></body></html>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#121C19"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="app.css"></head><body>
+<main class="w" id="main"></main>
+<nav id="nav">
+<button data-p="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Inicio</button>
+<button data-p="album"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>Álbum</button>
+<button data-p="logros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg>Logros</button>
+<button data-p="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h13v18H5zM9 3v18M12 8h3M12 12h3"/></svg>Diario</button>
+</nav>
+<div class="hoja" id="hoja" hidden></div>
+<script src="data.js"></script><script src="app.js"></script></body></html>
