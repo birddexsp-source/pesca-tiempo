@@ -16,7 +16,7 @@ const pon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let V=lee('cabo-vistos',{});
 /* la primera versión guardaba solo la fecha «d/m/aaaa»: se convierte, no se pierde */
 for(const k in V){if(typeof V[k]==='string'){const [d,m,a]=V[k].split('/');V[k]={t:new Date(a,m-1,d).getTime()||Date.now()}}if(!BY[k])delete V[k]}
-const AJ=Object.assign({vista:'lista',cols:3,sonido:true,isla:'',record:0},lee('cabo-ajustes',{}));
+const AJ=Object.assign({vista:'lista',cols:3,sonido:true,isla:''},lee('cabo-ajustes',{}));
 const guarda=()=>{pon('cabo-vistos',V);pon('cabo-ajustes',AJ)};
 const bd=()=>new Promise((ok,ko)=>{const r=indexedDB.open('cabo',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const foto=async(k,v)=>{const d=await bd();return new Promise((ok,ko)=>{const s=d.transaction('f',v===undefined?'readonly':'readwrite').objectStore('f');const r=v===undefined?s.get(k):v===null?s.delete(k):s.put(v,k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})};
@@ -39,9 +39,7 @@ const F={q:'',ver:'t',sub:'todo',orden:'f'};
 const barra=(n,t)=>`<div class="bar"><i style="width:${100*n/t}%"></i></div>`;
 function inicio(){
  const v=vistas().sort((a,b)=>V[b[0]].t-V[a[0]].t);
- const dia=Math.floor(Date.now()/864e5);
  const portada=v[0]||BY.Caretta_caretta||E[0];
- const sug=E.filter(e=>!V[e[0]]&&e[14]===0).map((e,i)=>[((i*7919+dia*131)%997),e]).sort((a,b)=>a[0]-b[0]).slice(0,12).map(a=>a[1]);
  const linea=w=>{const l=de(w),n=hechas(l);return `<button data-ir="${w}"><span>${MUNDOS[w].t} <b>${n}</b>/${l.length}</span>${barra(n,l.length)}</button>`};
  const boton=(k,t,s,id)=>`<button class="que ${k}" data-id="${k}"><img src="${img(BY[id])}" alt=""><span><b>${t}</b><small>${s}</small></span></button>`;
  return `<header class="portada media"><img src="${img(portada)}" alt=""><div><h1>Cabo Verde</h1><p><strong>${v.length}</strong> de ${E.length} animales vistos</p></div></header>
@@ -50,8 +48,6 @@ function inicio(){
  <h2>¿Qué has visto?</h2>
  <div class="ques">${boton('ave','Un ave','Dime color y tamaño','Halcyon_leucocephala')}${boton('pez','Un pez','Forma, dibujo y color','Thalassoma_pavo')}${boton('otro','Otra cosa','Tortugas, delfines, pulpos…','Chelonia_mydas')}</div>
  ${v.length?`<h2>Lo último que has visto</h2><div class="tira">${v.slice(0,10).map(cromo).join('')}</div>`:''}
- ${sug.length?`<h2>Fáciles de ver <small>comunes que te faltan</small></h2><div class="tira">${sug.map(cromo).join('')}</div>`:''}
- <button class="juego" id="jugar"><div><b>¿Qué es?</b><span>Test de 10 fotos · récord ${AJ.record}/10</span></div><i>?</i></button>
  <p class="mono" style="margin:18px 0">Míralos sin tocarlos ni molestarlos.</p>`;
 }
 
@@ -222,24 +218,6 @@ async function envia(id){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 
-/* ---------- test ¿Qué es? ---------- */
-const azar=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-function test(){
- const pool=azar(E.filter(e=>e[14]<=1)).slice(0,10);let i=0,ok=0;
- const paso=()=>{
-  if(i===10){AJ.record=Math.max(AJ.record,ok);guarda();abreHoja(`<div class="quiz" style="text-align:center;padding-top:80px"><h1>${ok} de 10</h1><p>${ok>=8?'Ojo de experta.':ok>=5?'Vas muy bien. Otra ronda y lo bordas.':'Buen comienzo. Mira las fichas y repite.'}</p><div class="sec"><button class="btn pri" data-otra>Otra ronda</button><button class="btn" data-x>Salir</button></div></div>`)}
-  else{const e=pool[i];let otros=azar(E.filter(x=>x[2]===e[2]&&x!==e));if(otros.length<3)otros=otros.concat(azar(E.filter(x=>x[1]===e[1]&&x[2]!==e[2])));
-   abreHoja(`<div class="quiz"><span class="mono">PREGUNTA ${i+1} DE 10 · ${ok} ACIERTOS</span><h1>¿Qué es?</h1><img src="${img(e)}" alt="Especie a identificar">${azar([e,...otros.slice(0,3)]).map(o=>`<button class="op" data-op="${o[0]}">${esc(o[3])}</button>`).join('')}<div id="pista"></div></div>`)}
-  $('hoja').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
-   if('x' in t.dataset)history.back();
-   else if('otra' in t.dataset)test();
-   else if('sig' in t.dataset){i++;paso()}
-   else if(t.dataset.op&&!$('pista').innerHTML){const e=pool[i],bien=t.dataset.op===e[0];if(bien)ok++;else t.classList.add('mal');document.querySelector(`[data-op="${e[0]}"]`).classList.add('bien');if(navigator.vibrate)navigator.vibrate(bien?30:[60,60,60]);
-    $('pista').innerHTML=`<p class="nota">${esc(e[5].split(';').join(' ·'))}</p><button class="btn pri" data-sig style="width:100%;margin-top:10px">Siguiente</button>`;$('pista').scrollIntoView({block:'nearest'})}};
- };
- paso();
-}
-
 /* ---------- eventos de las pantallas ---------- */
 const ir=p=>{pag=p;F.q='';F.ver='t';pinta(true)};
 $('nav').onclick=ev=>{const b=ev.target.closest('button');if(b)ir(b.dataset.p)};
@@ -257,7 +235,6 @@ $('main').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;const d=
  else if(d.ver){F.ver=d.ver;pinta()}
  else if(d.orden){F.orden=d.orden;pinta()}
  else if(t.id==='vista'){AJ.vista=AJ.vista==='cromos'?'lista':'cromos';guarda();pinta()}
- else if(t.id==='jugar')test();
  else if(t.id==='comparte'){const v=vistas().sort((a,b)=>V[a[0]].t-V[b[0]].t),s='Mi lista de Cabo Verde ('+v.length+')\n'+v.map((e,i)=>`${i+1}. ${e[3]} · ${fecha(V[e[0]].t)}${V[e[0]].i?' · '+V[e[0]].i:''}`).join('\n');
   if(navigator.share)navigator.share({text:s}).catch(()=>{});else navigator.clipboard?.writeText(s).then(()=>$('msg').textContent='Lista copiada.')}
  else if(t.id==='son'){AJ.sonido=!AJ.sonido;guarda();pinta()}
