@@ -37,18 +37,23 @@ const SUB=[['todo','Todo'],['peces','Peces'],['grandes','Grandes'],['bichos','Pu
 const de=w=>E.filter(MUNDOS[w].f), hechas=l=>l.filter(e=>V[e[0]]).length;
 const F={q:'',ver:'t',sub:'todo',orden:'f'};
 const barra=(n,t)=>`<div class="bar"><i style="width:${100*n/t}%"></i></div>`;
+const ARO=(n,t,sil)=>`<span class="arito" style="--p:${100*n/t}">${sil}</span>`;
 function inicio(){
  const v=vistas().sort((a,b)=>V[b[0]].t-V[a[0]].t);
- const portada=v[0]||BY.Caretta_caretta||E[0];
- const linea=w=>{const l=de(w),n=hechas(l);return `<button data-ir="${w}"><span>${MUNDOS[w].t} <b>${n}</b>/${l.length}</span>${barra(n,l.length)}</button>`};
- const boton=(k,t,s,id)=>`<button class="que ${k}" data-id="${k}"><img src="${img(BY[id])}" alt=""><span><b>${t}</b><small>${s}</small></span></button>`;
- return `<header class="portada media"><img src="${img(portada)}" alt=""><div><h1>Cabo Verde</h1><p><strong>${v.length}</strong> de ${E.length} animales vistos</p></div></header>
+ const fondo=['Caretta_caretta','Phaethon_aethereus','Thalassoma_pavo','Halcyon_leucocephala'].filter(i=>BY[i]);
+ const mundo_=(w,sil)=>{const l=de(w),n=hechas(l);return `<button data-ir="${w}">${ARO(n,l.length,svgSil(sil))}<span><b>${MUNDOS[w].t}</b><small>${n} de ${l.length}</small></span></button>`};
+ const boton=(k,t,s,id,sil)=>`<button class="que ${k}" data-id="${k}"><img src="${img(BY[id])}" alt="">${svgSil(sil,'class="marca"')}<span><b>${t}</b><small>${s}</small></span></button>`;
+ const faciles=(w,t)=>{const l=de(w).filter(e=>e[14]===0&&!V[e[0]]);return l.length?`<h2>${t}<small>desliza ›</small></h2><div class="grandes">${l.slice(0,12).map(e=>{const g=(window.GUIA||{})[e[0]];return `<button data-a="${e[0]}"><img loading="lazy" src="${img(e)}" alt=""><span><b>${esc(e[3])}</b><small>${esc(g?g.k:e[5].split(';')[0])}</small></span></button>`}).join('')}</div>`:''};
+ const grupos=w=>secciones(de(w)).map(([s,l])=>`<button data-grupo="${w}|${s}" class="${w}">${svgSil(silueta(l[0]))}<b>${s.replace(/ \(.*\)/,'')}</b><small>${hechas(l)}/${l.length}</small></button>`).join('');
+ return `<header class="cine">${fondo.map((i,n)=>`<img src="${img(BY[i])}" alt="" style="animation-delay:${n*5}s">`).join('')}<div><h1>Cabo Verde</h1><p><strong>${v.length}</strong> animales vistos</p></div></header>
+ <div class="mundos">${mundo_('aves',window.SIL.f.Larus_michahellis)}${mundo_('mar',mar('pez'))}</div>
  <div id="desc" aria-live="polite">${desc}</div>
- <div class="marcador">${linea('aves')}${linea('mar')}</div>
  <h2>¿Qué has visto?</h2>
- <div class="ques">${boton('ave','Un ave','Dime color y tamaño','Halcyon_leucocephala')}${boton('pez','Un pez','Forma, dibujo y color','Thalassoma_pavo')}${boton('otro','Otra cosa','Tortugas, delfines, pulpos…','Chelonia_mydas')}</div>
+ <div class="ques">${boton('ave','Un ave','Color y tamaño','Halcyon_leucocephala',window.SIL.f.Turdus_merula)}${boton('pez','Un pez','Forma y dibujo','Thalassoma_pavo',mar('pez'))}${boton('otro','Otra cosa','Tortugas, delfines, pulpos…','Chelonia_mydas',mar('tortuga'))}</div>
  ${v.length?`<h2>Lo último que has visto</h2><div class="tira">${v.slice(0,10).map(cromo).join('')}</div>`:''}
- <p class="mono" style="margin:18px 0">Míralos sin tocarlos ni molestarlos.</p>`;
+ ${faciles('aves','Aves que vas a ver')}${faciles('mar','Bajo el agua')}
+ <h2>Por grupos</h2><div class="grupos">${grupos('aves')}${grupos('mar')}</div>
+ <p class="mono" style="margin:18px 0;text-align:center">Míralos sin tocarlos ni molestarlos.</p>`;
 }
 
 /* ---------- identificar rápido: unas preguntas y quedan las candidatas ---------- */
@@ -152,9 +157,6 @@ const dia=t=>{const d=new Date(t);return new Date(d-d.getTimezoneOffset()*6e4).t
    Las marcas van en % sobre la foto y las pinta la app, no están grabadas en
    la imagen: se corrigen cambiando dos números en guia.js. */
 const COL=['#FFD23F','#3FD8C4','#FF7A59','#B98CFF','#8EE04A'];
-function guia(e){const g=(window.GUIA||{})[e[0]];if(!g)return '';
- return `<h4>Cómo distinguirlo</h4><p class="clave"><span class="mono">Mira primero</span>${esc(g.k)}</p>`+g.f.map(([k,m])=>{const a=(e[13].find(f=>f[0]===k)||[])[1]||'';
-  return `<figure class="lam" data-k="${k}"><button class="foto" data-lupa="-1" aria-label="Ver la foto de cerca"><img loading="lazy" src="img/${k}.webp" alt="${esc(e[3])}">${m.map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--c:${COL[i%5]}"><b>${i+1}</b></i>`).join('')}</button><ol>${m.map((q,i)=>`<li style="--c:${COL[i%5]}"><button data-lupa="${i}"><b>${i+1}</b><span>${esc(q[2])}</span><em aria-hidden="true">⌕</em></button></li>`).join('')}</ol><figcaption>${esc(a)}</figcaption></figure>`}).join('')+'<p class="mono">Toca un número para verlo de cerca.</p>'}
 /* ---------- lupa: cada número acerca la foto a esa característica ----------
    Recorre todas las marcas de todas las fotos de la especie. La foto grande
    (z/) se usa si está; si no, la normal. */
@@ -204,21 +206,16 @@ function lupa(e,clave,num){
   else if(t.dataset.d)anda(+t.dataset.d)};
  pinta_();
 }
-function parecida(e,o,t){const b=BY[o];if(!b)return '';const G=window.GUIA||{};
- const lado=x=>`<div><img loading="lazy" src="${G[x[0]]?`img/${G[x[0]].f[0][0]}.webp`:img(x)}" alt=""><b>${esc(x[3])}</b>${G[x[0]]?`<small>${esc(G[x[0]].k)}</small>`:''}</div>`;
- return `<button class="duo" data-a="${o}"><span class="dos">${lado(e)}${lado(b)}</span><span class="dif">${t}</span></button>`}
 function fuentes(e){const w=((window.GUIA||{})[e[0]]||{}).w||[];
  return (window.GUIA||{})[e[0]]?`<h4>Fuentes</h4><p class="mono">${w.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).concat(`<a href="https://www.inaturalist.org/search?q=${encodeURIComponent(e[4])}" target="_blank" rel="noopener">iNaturalist</a>`).join(' · ')}<br>Las marcas y los textos cortos están hechos a partir de las fotos; no los ha revisado ningún experto.</p>`:''}
 function ficha(id){
  const e=BY[id],mio=V[id],n=e[13].length;
- const par=e[12].map(([o,t])=>parecida(e,o,t)).join('');
- abreHoja(`<button class="grande" data-foto="0"><img src="${img(e)}" alt="${esc(e[3])}"><span>${n} foto${n>1?'s':''} · toca para ampliar</span></button>
- <div class="f r${e[14]}"><span class="mono">Nº ${e.num} · ${e[2]}</span><h3>${esc(e[3])}</h3><em>${e[4]}</em><p style="margin-top:8px"><span class="chipr">${RZ[e[14]]}</span>${mio?' <span class="visto">✓ Visto</span>':''}</p>
- ${n>1?`<div class="galeria">${e[13].slice(1).map(([k],i)=>`<button data-foto="${i+1}" aria-label="Foto ${i+2}"><img loading="lazy" src="img/${k}.webp" alt=""></button>`).join('')}</div>`:''}
+ abreHoja(`<button class="grande" data-foto="0"><img src="${img(e)}" alt="${esc(e[3])}"><span>${n} foto${n>1?'s':''}</span><div class="nombre"><em>Nº ${e.num} · ${e[2]}</em><h3>${esc(e[3])}</h3><i>${e[4]}</i></div></button>
+ <div class="f r${e[14]}"><p class="chips"><span class="chipr">${RZ[e[14]]}</span>${e[9]?`<span class="eus">EUS · ${e[9]}</span>`:''}${mio?'<span class="visto">✓ Visto</span>':''}</p>
  ${e[6]?`<p class="nota">${e[6]}</p>`:''}
- ${guia(e)}<h4>${(window.GUIA||{})[e[0]]?'En resumen':'Se reconoce por'}</h4><ul>${e[5].split(';').map(t=>{t=t.trim();return '<li>'+t[0].toUpperCase()+t.slice(1)+'</li>'}).join('')}</ul>
- <div class="datos"><div><span>Tamaño</span>${e[7]}</div><div><span>Euskera</span>${e[9]||'—'}</div><div class="g"><span>Dónde verlo</span>${e[8]}</div></div>
- ${par?'<h4>No lo confundas con</h4>'+par:''}${e[10]?`<h4>Sobre la especie</h4><p>${esc(e[10])}</p><p class="mono">${e[11]}</p>`:''}${fuentes(e)}
+ ${pistas(e)}${tamano(e)}${conducta(e)}${versus(e)}
+ <details class="bloque"><summary>Más sobre la especie</summary><ul>${e[5].split(';').map(t=>{t=t.trim();return '<li>'+t[0].toUpperCase()+t.slice(1)+'</li>'}).join('')}</ul>${e[10]?`<p>${esc(e[10])}</p><p class="mono">${e[11]}</p>`:''}
+ ${n>1?`<div class="galeria">${e[13].slice(1).map(([k],i)=>`<button data-foto="${i+1}" aria-label="Foto ${i+2}"><img loading="lazy" src="img/${k}.webp" alt=""></button>`).join('')}</div>`:''}${fuentes(e)}</details>
  ${mio?`<h4>Mi avistamiento</h4><label class="campo"><span>Día</span><input type="date" id="cuando" value="${dia(mio.t)}"></label><div class="islas">${ISLAS.map(i=>`<button data-isla="${i}" aria-pressed="${mio.i===i}">${i}</button>`).join('')}</div><textarea id="apunte" rows="2" maxlength="300" placeholder="Nota: dónde estaba, qué hacía…" aria-label="Nota">${esc(mio.n||'')}</textarea><div class="mia" id="mia" style="margin-top:10px"></div>`:''}</div>
  <div class="cta">${mio?`<button class="btn oro" data-env>Enviar cromo</button><label class="btn" for="fi">Mi foto</label><button class="btn" data-quita>Quitar</button>`:`<button class="btn pri" data-ver1>¡Visto!</button><label class="btn" for="fi">Con mi foto</label>`}<input id="fi" type="file" accept="image/*" hidden></div>`);
  if(mio){foto(id).then(u=>{if(u&&$('mia'))$('mia').innerHTML=`<img src="${u}" alt="Mi foto">`}).catch(()=>{});
@@ -228,6 +225,7 @@ function ficha(id){
  const h=$('hoja');
  h.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
   if('x' in t.dataset)history.back();
+  else if(t.dataset.rasgo)lupa(e,t.dataset.k,+t.dataset.rasgo);
   else if(t.dataset.lupa){const n=ev.target.closest('i'),k=t.closest('.lam').dataset.k;lupa(e,k,n?[...t.querySelectorAll('i')].indexOf(n):+t.dataset.lupa)}
   else if(t.dataset.foto)visor(e,+t.dataset.foto);
   else if(t.dataset.a)ficha(t.dataset.a);
@@ -292,6 +290,7 @@ $('main').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;const d=
  else if(d.t){if(V[d.t])ficha(d.t);else desbloquea(d.t)}
  else if(d.a)ficha(d.a);
  else if(d.ir)ir(d.ir);
+ else if(d.grupo){const [w,g]=d.grupo.split('|');F.sub='todo';ir(w);const n=secciones(filtrados(w)).findIndex(x=>x[0]===g),el=$('s'+n);if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-document.querySelector('.tools').offsetHeight)}
  else if(d.sec){const s=$('s'+d.sec);scrollTo({top:s.getBoundingClientRect().top+scrollY-document.querySelector('.tools').offsetHeight,behavior:'smooth'})}
  else if(d.sub){F.sub=d.sub;pinta()}
  else if(d.ver){F.ver=d.ver;pinta()}
