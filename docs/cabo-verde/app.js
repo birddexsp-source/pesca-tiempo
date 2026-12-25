@@ -3,9 +3,8 @@
    8 dónde · 9 euskera · 10 texto · 11 fuente · 12 parecidas · 13 fotos [clave, autor] · 14 rareza */
 const E=window.ESPECIES, $=i=>document.getElementById(i), BY=Object.fromEntries(E.map((e,i)=>{e.num=String(i+1).padStart(3,'0');return [e[0],e]}));
 const G=[['peces','Peces'],['aves','Aves'],['grandes','Grandes'],['bichos','Bichos']];
-const RZ=[['Común',10],['Poco común',20],['Raro',40],['Épico',80],['Legendario',160],['Místico',320]];
+const RZ=['Común','Poco común','Raro','Épico','Legendario','Místico'];
 const ISLAS=['Sal','Boa Vista','Santiago','São Vicente','Santo Antão','Fogo','Maio','São Nicolau','Brava','En el mar'];
-const RANGOS=[[0,'Grumete','Ocypode_cursor'],[150,'Marinera','Thalassoma_pavo'],[500,'Exploradora','Halcyon_leucocephala'],[1200,'Naturalista','Caretta_caretta'],[2500,'Capitana','Tursiops_truncatus'],[5000,'Leyenda del archipiélago','Megaptera_novaeangliae']];
 const PELIGRO=/no tocar|venen|urtic|peligros|aguij|quema|pincha|cuchilla|no meter|no pisar|tóxica|no coger/i;
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -22,61 +21,72 @@ const guarda=()=>{pon('cabo-vistos',V);pon('cabo-ajustes',AJ)};
 const bd=()=>new Promise((ok,ko)=>{const r=indexedDB.open('cabo',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const foto=async(k,v)=>{const d=await bd();return new Promise((ok,ko)=>{const s=d.transaction('f',v===undefined?'readonly':'readwrite').objectStore('f');const r=v===undefined?s.get(k):v===null?s.delete(k):s.put(v,k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})};
 
-/* ---------- XP, rango y logros ---------- */
 const vistas=()=>E.filter(e=>V[e[0]]);
-const xp=()=>vistas().reduce((s,e)=>s+RZ[e[14]][1],0);
-const rango=x=>{let i=0;while(i<RANGOS.length-1&&x>=RANGOS[i+1][0])i++;const a=RANGOS[i],b=RANGOS[i+1];return {i,nombre:a[1],cara:BY[a[2]],sig:b,pct:b?100*(x-a[0])/(b[0]-a[0]):100}};
-const cuenta=f=>v=>v.filter(f).length;
-const sec=s=>cuenta(e=>e[2]===s), grp=g=>cuenta(e=>e[1]===g), ids=(...l)=>cuenta(e=>l.includes(e[0]));
-const LOGROS=[
- ['Primer cromo','Marca tu primera especie',1,v=>v.length,'Passer_iagoensis'],
- ['Buenas gafas','10 peces',10,grp('peces'),'Thalassoma_pavo'],
- ['Acuario andante','30 peces',30,grp('peces'),'Cephalopholis_taeniops'],
- ['Ojo al cielo','10 aves',10,grp('aves'),'Phaethon_aethereus'],
- ['Pajarera','30 aves',30,grp('aves'),'Halcyon_leucocephala'],
- ['Mil colores','5 loros, lábridos o damiselas',5,sec('Loros, lábridos y damiselas'),'Sparisoma_cretense'],
- ['Tortuga a la vista','Cualquier tortuga',1,sec('Tortugas'),'Caretta_caretta'],
- ['Salto de delfín','Un delfín o una ballena',1,sec('Delfines y ballenas'),'Stenella_frontalis'],
- ['Sin miedo','Un tiburón o una raya',1,sec('Tiburones y rayas'),'Negaprion_brevirostris'],
- ['Ocho brazos','Un pulpo y una jibia',2,ids('Octopus_vulgaris','Sepia_hierredda'),'Octopus_vulgaris'],
- ['De lado','3 cangrejos o langostas',3,sec('Cangrejos, langostas y gambas'),'Grapsus_adscensionis'],
- ['Cazadora de estrellas','4 estrellas o erizos',4,sec('Estrellas y erizos'),'Oreaster_clavatus'],
- ['Solo aquí','3 especies que solo viven en Cabo Verde',3,ids('Passer_iagoensis','Apus_alexandri','Acrocephalus_brevipennis','Alauda_razae','Hydrobates_jabejabe','Similiparma_hermani'),'Acrocephalus_brevipennis'],
- ['Mira, no toques','5 especies marcadas con «Ojo»',5,cuenta(e=>PELIGRO.test(e[6])),'Physalia_physalis'],
- ['Golpe de suerte','Un cromo legendario o místico',1,cuenta(e=>e[14]>=4),'Rhincodon_typus'],
- ['Cien especies','100 especies',100,v=>v.length,'Chelonia_mydas'],
-].map(([n,d,meta,f,c])=>({n,d,meta,f,c:BY[c]||E[0]}));
-const logrados=()=>{const v=vistas();return LOGROS.filter(l=>l.f(v)>=l.meta)};
 
 /* ---------- cromo y fila ---------- */
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 const mini=e=>'t/'+e[0]+'.webp';
 const cromo=e=>`<button class="cromo r${e[14]} ${V[e[0]]?'si':'no'}" data-a="${e[0]}" aria-label="${esc(e[3])}${V[e[0]]?', visto':', sin ver'}"><img loading="lazy" src="${img(e)}" alt=""><span class="num">${e.num}</span>${PELIGRO.test(e[6])?'<span class="ojo">Ojo</span>':''}<span class="ico">${V[e[0]]?CHECK:LOCK}</span><b>${esc(e[3])}</b><span class="rz"></span></button>`;
-const fila=e=>`<div class="row r${e[14]}${V[e[0]]?' si':''}"><button class="abre" data-a="${e[0]}"><img loading="lazy" src="${mini(e)}" alt=""><span><b>${esc(e[3])}</b><i>${e[4]}</i><small><u></u>${RZ[e[14]][0]}${PELIGRO.test(e[6])?' · <em>Ojo</em>':''}</small></span></button><button class="tic" data-t="${e[0]}" aria-pressed="${!!V[e[0]]}" aria-label="Marcar ${esc(e[3])} como visto">${CHECK}</button></div>`;
+const fila=e=>`<div class="row r${e[14]}${V[e[0]]?' si':''}"><button class="abre" data-a="${e[0]}"><img loading="lazy" src="${mini(e)}" alt=""><span><b>${esc(e[3])}</b><i>${e[4]}</i><small><u></u>${RZ[e[14]]}${PELIGRO.test(e[6])?' · <em>Ojo</em>':''}</small></span></button><button class="tic" data-t="${e[0]}" aria-pressed="${!!V[e[0]]}" aria-label="Marcar ${esc(e[3])} como visto">${CHECK}</button></div>`;
 
 /* ---------- pantallas ---------- */
-let pag='inicio', desc='';
+let pag='inicio', desc='', recien='';
 const MUNDOS={aves:{t:'Aves',f:e=>e[1]==='aves',cara:'Halcyon_leucocephala'},mar:{t:'Mar',f:e=>e[1]!=='aves',cara:'Chelonia_mydas'}};
 const SUB=[['todo','Todo'],['peces','Peces'],['grandes','Grandes'],['bichos','Pulpos y más']];
 const de=w=>E.filter(MUNDOS[w].f), hechas=l=>l.filter(e=>V[e[0]]).length;
 const F={q:'',ver:'t',sub:'todo',orden:'f'};
 const barra=(n,t)=>`<div class="bar"><i style="width:${100*n/t}%"></i></div>`;
 function inicio(){
- const v=vistas().sort((a,b)=>V[b[0]].t-V[a[0]].t),x=xp(),r=rango(x);
+ const v=vistas().sort((a,b)=>V[b[0]].t-V[a[0]].t);
  const dia=Math.floor(Date.now()/864e5);
  const portada=v[0]||BY.Caretta_caretta||E[0];
  const sug=E.filter(e=>!V[e[0]]&&e[14]===0).map((e,i)=>[((i*7919+dia*131)%997),e]).sort((a,b)=>a[0]-b[0]).slice(0,12).map(a=>a[1]);
- const mundo=(w,caras)=>{const l=de(w),n=hechas(l);return `<button class="mundo" data-ir="${w}"><div class="mosaico">${caras.filter(c=>BY[c]).map(c=>`<img src="${img(BY[c])}" alt="">`).join('')}</div><div class="pie"><b>${MUNDOS[w].t}</b><span>${n} de ${l.length}</span>${barra(n,l.length)}</div></button>`};
- return `<header class="portada"><img src="${img(portada)}" alt=""><div><span>MI LISTA VITALICIA</span><h1>Cabo Verde</h1><p><strong>${v.length}</strong> de ${E.length} animales vistos</p></div></header>
+ const linea=w=>{const l=de(w),n=hechas(l);return `<button data-ir="${w}"><span>${MUNDOS[w].t} <b>${n}</b>/${l.length}</span>${barra(n,l.length)}</button>`};
+ const boton=(k,t,s,id)=>`<button class="que ${k}" data-id="${k}"><img src="${img(BY[id])}" alt=""><span><b>${t}</b><small>${s}</small></span></button>`;
+ return `<header class="portada media"><img src="${img(portada)}" alt=""><div><h1>Cabo Verde</h1><p><strong>${v.length}</strong> de ${E.length} animales vistos</p></div></header>
  <div id="desc" aria-live="polite">${desc}</div>
- <div class="mundos">${mundo('aves',['Halcyon_leucocephala','Phaethon_aethereus','Passer_iagoensis'])}${mundo('mar',['Chelonia_mydas','Thalassoma_pavo','Octopus_vulgaris'])}</div>
- <div class="hero"><div class="aro" style="--p:${r.pct}"><img src="${img(r.cara)}" alt=""></div><div class="d"><span class="mono">RANGO ${r.i+1} DE ${RANGOS.length}</span><b>${r.nombre}</b><div class="bar"><i style="width:${r.pct}%"></i></div><span class="mono">${x} XP${r.sig?` · faltan ${r.sig[0]-x} para ${r.sig[1]}`:''}</span></div></div>
- <div class="duo"><button class="juego" data-ir="logros"><b>Logros</b><span>${logrados().length} de ${LOGROS.length}</span></button><button class="juego alt" id="jugar"><b>¿Qué es?</b><span>Récord ${AJ.record}/10</span></button></div>
+ <div class="marcador">${linea('aves')}${linea('mar')}</div>
+ <h2>¿Qué has visto?</h2>
+ <div class="ques">${boton('ave','Un ave','Dime color y tamaño','Halcyon_leucocephala')}${boton('pez','Un pez','Forma, dibujo y color','Thalassoma_pavo')}${boton('otro','Otra cosa','Tortugas, delfines, pulpos…','Chelonia_mydas')}</div>
  ${v.length?`<h2>Lo último que has visto</h2><div class="tira">${v.slice(0,10).map(cromo).join('')}</div>`:''}
  ${sug.length?`<h2>Fáciles de ver <small>comunes que te faltan</small></h2><div class="tira">${sug.map(cromo).join('')}</div>`:''}
+ <button class="juego" id="jugar"><div><b>¿Qué es?</b><span>Test de 10 fotos · récord ${AJ.record}/10</span></div><i>?</i></button>
  <p class="mono" style="margin:18px 0">Míralos sin tocarlos ni molestarlos.</p>`;
 }
+
+/* ---------- identificar rápido: unas preguntas y quedan las candidatas ---------- */
+const COLORES=[['b','Blanco','#f4f4f0'],['n','Negro','#151515'],['g','Gris o plata','#9aa3ad'],['m','Marrón','#8a5a34'],['a','Amarillo','#f2c230'],['r','Rojo o naranja','#e0503a'],['z','Azul o violeta','#3b7fe0'],['v','Verde','#3f9e62']];
+const color=e=>(window.RASGOS[e[0]]||[''])[0];
+/* la talla viene escrita («17-19.5 cm», «hasta 1,5 m»): se usa el centro del primer intervalo, en cm */
+const talla=e=>{const m=e[7].replace(/,/g,'.').match(/([\d.]+)(?:-([\d.]+))?\s*(cm|m)\b/);if(!m)return 0;return (+m[1]+ +(m[2]||m[1]))/2*(m[3]==='m'?100:1)};
+const HABITAT={mar:['Aves marinas','Gaviotas y charranes'],orilla:['Gaviotas y charranes','Garzas y compañía','Limícolas (orillas y salinas)'],tierra:['Aves de tierra','Rapaces y córvidos']};
+const PREG={
+ ave:{t:'Un ave',base:e=>e[1]==='aves',q:[
+  ['donde','¿Dónde estaba?',[['mar','En el mar'],['orilla','Orilla o salina'],['tierra','Campo o pueblo']],(e,v)=>HABITAT[v].includes(e[2])||(v==='orilla'&&e[0]==='Pandion_haliaetus')],
+  ['tam','¿Cómo de grande?',[['1','Como un gorrión'],['2','Como una paloma'],['3','Más grande']],(e,v)=>{const c=talla(e);return v==='1'?c<21:v==='2'?c>=18&&c<=46:c>40}]]},
+ pez:{t:'Un pez',base:e=>e[1]==='peces',q:[
+  ['forma','¿Qué forma tenía?',[['n','De pez normal'],['l','Muy alargado'],['f','Posado en el fondo'],['r','Raro o redondo']],(e,v)=>window.RASGOS[e[0]][1]===v],
+  ['dib','¿Qué dibujo?',[['v','Barras de arriba abajo'],['h','Rayas a lo largo'],['p','Manchas o puntos'],['s','Liso']],(e,v)=>window.RASGOS[e[0]][2]===v],
+  ['tam','¿Cómo de grande?',[['1','Menos que la mano'],['2','Como el antebrazo'],['3','Más grande']],(e,v)=>{const c=talla(e);return v==='1'?c<=20:v==='2'?c>15&&c<=60:c>50}]]},
+ otro:{t:'Otra cosa',base:e=>e[1]==='grandes'||e[1]==='bichos',q:[
+  ['tipo','¿Qué era?',[['Tortugas','Tortuga'],['Delfines y ballenas','Delfín o ballena'],['Tiburones y rayas','Tiburón o raya'],['Pulpos y jibias','Pulpo o jibia'],['Cangrejos, langostas y gambas','Cangrejo o gamba'],['Estrellas y erizos','Estrella o erizo'],['Babosas de mar','Babosa'],['Medusas y anémonas','Medusa']],(e,v)=>e[2]===v]]}
+};
+let ID={k:'ave',r:{},c:[]};
+function candidatas(){const P=PREG[ID.k];return E.filter(e=>P.base(e)&&P.q.every(q=>!ID.r[q[0]]||q[3](e,ID.r[q[0]]))&&ID.c.every(c=>color(e).includes(c))).sort((a,b)=>a[14]-b[14])}
+function resultados(){
+ const l=candidatas();
+ return `<h2>${l.length===1?'Solo puede ser esta':l.length?l.length+' posibles':'Ninguna encaja'}<small>${l.length>1?'las más comunes primero':''}</small></h2>
+ ${l.length?`<div class="posibles">${l.map(e=>`<button class="posible" data-a="${e[0]}"><img loading="lazy" src="${img(e)}" alt=""><b>${esc(e[3])}</b><small>${esc(e[5].split(';')[0])}</small>${V[e[0]]?'<i>✓ visto</i>':''}</button>`).join('')}</div>`:'<p class="vacio">Quita algún color o alguna respuesta.</p>'}`;
+}
+function identifica(){
+ const P=PREG[ID.k];
+ return `<div class="cab"><button id="volver" aria-label="Volver">‹</button><h1>${P.t}</h1>${Object.keys(ID.r).length||ID.c.length?'<button id="limpia">Borrar</button>':''}</div>
+ ${P.q.map(q=>`<h3>${q[1]}</h3><div class="islas">${q[2].map(o=>`<button data-q="${q[0]}" data-o="${o[0]}" aria-pressed="${ID.r[q[0]]===o[0]}">${o[1]}</button>`).join('')}</div>`).join('')}
+ <h3>¿Qué colores viste?</h3><div class="paleta">${COLORES.map(c=>`<button data-color="${c[0]}" aria-pressed="${ID.c.includes(c[0])}"><i style="background:${c[2]}"></i>${c[1]}</button>`).join('')}</div>
+ ${resultados()}<p class="mono" style="margin:14px 0">Orientativo: comprueba los rasgos en la ficha.</p>`;
+}
+
 function filtrados(w){
  const q=norm(F.q.trim());
  let a=de(w);
@@ -116,12 +126,7 @@ function lista(){
  <textarea id="txt" rows="4" hidden aria-label="Copia de seguridad"></textarea><button class="btn pri" id="aplica" hidden style="width:100%;margin-top:8px">Recuperar lo pegado</button>
  <p class="mono" id="msg" style="margin:8px 0 20px">La copia guarda lo visto, fechas, sitios y notas. Tus fotos no van dentro.</p>`;
 }
-function logros(){
- const v=vistas();
- return `<h1 class="tit1">Logros</h1><p class="mono">${logrados().length} de ${LOGROS.length} conseguidos</p><div class="logros" style="margin-top:12px">${LOGROS.map(l=>{const n=Math.min(l.f(v),l.meta);return `<div class="logro${n>=l.meta?' ok':''}"><img loading="lazy" src="${mini(l.c)}" alt=""><b>${l.n}</b><p>${l.d}</p>${barra(n,l.meta)}<span class="mono">${n}/${l.meta}</span></div>`}).join('')}</div>
- <h2>Rangos</h2>${RANGOS.map(r=>`<div class="reg r${xp()>=r[0]?4:0}"><img src="${mini(BY[r[2]])}" alt="" style="${xp()>=r[0]?'':'filter:grayscale(1) brightness(.6)'}"><span><b>${r[1]}</b><span class="mono">desde ${r[0]} XP</span></span></div>`).join('')}`;
-}
-const PAGS={inicio,aves:()=>mundo('aves'),mar:()=>mundo('mar'),lista,logros};
+const PAGS={inicio,id:identifica,aves:()=>mundo('aves'),mar:()=>mundo('mar'),lista};
 function pinta(arriba){
  const y=scrollY;
  $('main').innerHTML=PAGS[pag]();
@@ -129,31 +134,14 @@ function pinta(arriba){
  /* en la lista manda tu foto, si la hay */
  if(pag==='lista')document.querySelectorAll('[data-mia]').forEach(i=>foto(i.dataset.mia).then(u=>{if(u)i.src=u}).catch(()=>{}));
  scrollTo(0,arriba?0:y);
-}
-
-/* ---------- marcar desde la lista: un toque, con «Deshacer» ---------- */
-let reloj;
-function marca(id,boton){
- const e=BY[id];
- if(e[14]>=3){desbloquea(id);return} /* los difíciles se celebran enteros */
- const antes=rango(xp()),la=new Set(logrados().map(l=>l.n));
- V[id]={t:Date.now(),i:AJ.isla||''};guarda();
- const d=rango(xp()),extra=[d.i>antes.i?'¡Subes a '+d.nombre+'!':'',...logrados().filter(l=>!la.has(l.n)).map(l=>'Logro: '+l.n)].filter(Boolean);
- refresca(boton,id,true);if(navigator.vibrate)navigator.vibrate(25);
- aviso(`<img src="${mini(e)}" alt=""><span><b>${esc(e[3])}</b><span>+${RZ[e[14]][1]} XP${V[id].i?' · '+V[id].i:''}${extra.length?' · '+extra.join(' · '):''}</span></span><button data-deshaz>Deshacer</button>`,a=>{if(a.target.closest('[data-deshaz]')){delete V[id];guarda();refresca(boton,id,false);$('aviso').hidden=true}else ficha(id)});
-}
-function aviso(html,fn){const a=$('aviso');a.innerHTML=html;a.hidden=false;a.onclick=fn;clearTimeout(reloj);reloj=setTimeout(()=>a.hidden=true,5000)}
-function refresca(b,id,si){
- if(!b.isConnected){pinta();return}
- b.setAttribute('aria-pressed',si);b.closest('.row').classList.toggle('si',si);
- const s=BY[id][2];document.querySelectorAll(`[data-cuenta="${s}"]`).forEach(x=>x.textContent=cuentaSec(s));
- if($('nmundo')){const l=de(pag);$('nmundo').textContent=hechas(l);document.querySelector('.portada .bar i').style.width=100*hechas(l)/l.length+'%'}
+ /* el que acabas de ver enciende su color */
+ if(recien){document.querySelectorAll(`[data-a="${recien}"],[data-t="${recien}"]`).forEach(b=>(b.closest('.row')||b).classList.add('enciende'));recien=''}
 }
 
 /* ---------- ficha y visor de fotos ---------- */
-function abreHoja(html){const h=$('hoja');h.innerHTML='<button class="x" data-x aria-label="Cerrar">×</button><div>'+html+'</div>';if(h.hidden){h.hidden=false;document.body.style.overflow='hidden';history.pushState({h:1},'')}h.scrollTop=0;$('aviso').hidden=true}
+function abreHoja(html){const h=$('hoja');h.innerHTML='<button class="x" data-x aria-label="Cerrar">×</button><div>'+html+'</div>';if(h.hidden){h.hidden=false;document.body.style.overflow='hidden';history.pushState({h:1},'')}h.scrollTop=0}
 function cierraHoja(){$('hoja').hidden=true;document.body.style.overflow='';pinta()}
-addEventListener('popstate',()=>{if($('visor')){$('visor').remove();return}if($('cel'))$('cel').remove();if(!$('hoja').hidden)cierraHoja()});
+addEventListener('popstate',()=>{if($('visor')){$('visor').remove();return}if($('cel'))$('cel').remove();if(!$('hoja').hidden)cierraHoja();else if(pag==='id')ir('inicio')});
 function visor(e,n){
  const d=document.createElement('div');d.id='visor';
  d.innerHTML=`<button class="x" data-x aria-label="Cerrar">×</button><span class="cuantas"></span><div class="pista">${e[13].map(([k,a])=>`<figure><div><img loading="lazy" src="img/${k}.webp" alt="${esc(e[3])}"></div><figcaption>${esc(a)}</figcaption></figure>`).join('')}</div>`;
@@ -168,7 +156,7 @@ function ficha(id){
  const e=BY[id],mio=V[id],n=e[13].length;
  const par=e[12].map(([o,t])=>BY[o]?`<button class="par" data-a="${o}"><img src="${mini(BY[o])}" alt=""><span><b>${esc(BY[o][3])}</b><small>${t}</small></span></button>`:'').join('');
  abreHoja(`<button class="grande" data-foto="0"><img src="${img(e)}" alt="${esc(e[3])}"><span>${n} foto${n>1?'s':''} · toca para ampliar</span></button>
- <div class="f r${e[14]}"><span class="mono">Nº ${e.num} · ${e[2]}</span><h3>${esc(e[3])}</h3><em>${e[4]}</em><p style="margin-top:8px"><span class="chipr">${RZ[e[14]][0]} · ${RZ[e[14]][1]} XP</span>${mio?' <span class="visto">✓ Visto</span>':''}</p>
+ <div class="f r${e[14]}"><span class="mono">Nº ${e.num} · ${e[2]}</span><h3>${esc(e[3])}</h3><em>${e[4]}</em><p style="margin-top:8px"><span class="chipr">${RZ[e[14]]}</span>${mio?' <span class="visto">✓ Visto</span>':''}</p>
  ${n>1?`<div class="galeria">${e[13].slice(1).map(([k],i)=>`<button data-foto="${i+1}" aria-label="Foto ${i+2}"><img loading="lazy" src="img/${k}.webp" alt=""></button>`).join('')}</div>`:''}
  ${e[6]?`<p class="nota">${e[6]}</p>`:''}
  <h4>Se reconoce por</h4><ul>${e[5].split(';').map(t=>{t=t.trim();return '<li>'+t[0].toUpperCase()+t.slice(1)+'</li>'}).join('')}</ul>
@@ -191,28 +179,26 @@ function ficha(id){
   else if('quita' in t.dataset){if(t.dataset.seguro){delete V[id];guarda();foto(id,null).catch(()=>{});ficha(id)}else{t.dataset.seguro=1;t.textContent='¿Seguro? Toca otra vez'}}};
 }
 
-/* ---------- desbloqueo ---------- */
+/* ---------- desbloqueo: el cromo llega en blanco y negro y se enciende ---------- */
 let audio;
 function suena(r){if(!AJ.sonido)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
  const notas=[523,659,784,1047,1319,1568,2093].slice(0,3+Math.min(r,4));
- notas.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.55+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.75)})}catch(_){}}
+ notas.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.65+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.75)})}catch(_){}}
 function chispas(cv,color,n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=cv.getContext('2d'),W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,col=[color,'#D6A95A','#2EB6A4','#fff'];
  const p=Array.from({length:n},(_,i)=>{const a=Math.random()*6.283,v=3+Math.random()*9;return {x:W/2,y:H*.36,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,s:3+Math.random()*5,c:col[i%4],g:Math.random()*6}});
  let t=0;(function paso(){c.clearRect(0,0,W,H);if(++t>130||!cv.isConnected)return;for(const q of p){q.x+=q.vx;q.y+=q.vy;q.vx*=.96;q.vy=q.vy*.96+.25;c.globalAlpha=Math.max(0,1-t/130);c.fillStyle=q.c;c.fillRect(q.x,q.y,q.s,q.s*(.4+Math.abs(Math.sin(q.g+t/8))))}requestAnimationFrame(paso)})()}
 function desbloquea(id){
  if(V[id])return;
- const e=BY[id],antes=xp(),ra=rango(antes),la=new Set(logrados().map(l=>l.n));
- V[id]={t:Date.now(),i:AJ.isla||''};guarda();
- const ahora=xp(),rd=rango(ahora),nuevos=logrados().filter(l=>!la.has(l.n)),r=e[14];
- const d=document.createElement('div');d.id='cel';d.className='r'+r;d.setAttribute('role','dialog');d.setAttribute('aria-label','Cromo desbloqueado');
- d.innerHTML=`<div class="rayos"></div><canvas></canvas><div class="tit"><span class="chipr">${RZ[r][0]}</span><br>¡Cromo nuevo!</div>
- <div class="escena"><div class="carta"><div class="cara"><img src="${img(e)}" alt=""><div class="pie"><span class="mono" style="color:#ffd97a">Nº ${e.num}</span><br>${esc(e[3])}</div></div><div class="cara dorso">?</div></div></div>
- <div class="info"><div class="xp">+${RZ[r][1]} XP</div><div class="bar"><i id="celbar" style="width:${ra.pct}%"></i></div><span class="mono">${rd.nombre} · ${vistas().length} de ${E.length}</span>
- ${rd.i>ra.i?`<div class="premio">¡Subes a ${rd.nombre}!</div>`:''}${nuevos.map(l=>`<div class="premio">Logro: ${l.n}</div>`).join('')}
- <div class="islas">${ISLAS.map(i=>`<button data-isla="${i}" aria-pressed="${V[id].i===i}">${i}</button>`).join('')}</div></div>
+ const e=BY[id],w=e[1]==='aves'?'aves':'mar',l=de(w),antes=hechas(l);
+ V[id]={t:Date.now(),i:AJ.isla||''};guarda();recien=id;
+ const r=e[14],d=document.createElement('div');d.id='cel';d.className='r'+r;d.setAttribute('role','dialog');d.setAttribute('aria-label','Cromo desbloqueado');
+ d.innerHTML=`<div class="rayos"></div><canvas></canvas><div class="tit"><span class="chipr">${RZ[r]}</span><br>¡Desbloqueado!</div>
+ <div class="escena"><div class="carta"><img class="gris" src="${img(e)}" alt=""><img class="tinta" src="${img(e)}" alt=""><span class="onda"></span><div class="pie"><span class="mono">Nº ${e.num}</span><br>${esc(e[3])}</div></div></div>
+ <div class="info"><span class="mono">${MUNDOS[w].t}: ${antes+1} de ${l.length}</span><div class="bar"><i id="celbar" style="width:${100*antes/l.length}%"></i></div>
+ <p class="mono" style="margin-top:8px">¿Dónde?</p><div class="islas">${ISLAS.map(i=>`<button data-isla="${i}" aria-pressed="${V[id].i===i}">${i}</button>`).join('')}</div></div>
  <div class="sec"><button class="btn" data-env>Enviar cromo</button><button class="btn oro" data-ok>Seguir</button></div>`;
  document.body.appendChild(d);
- suena(r);setTimeout(()=>{if(!d.isConnected)return;chispas(d.querySelector('canvas'),getComputedStyle(d).getPropertyValue('--rz'),40+r*35);if(navigator.vibrate)navigator.vibrate(r>2?[60,50,60,50,160]:[40,40,80]);$('celbar').style.width=(rd.i>ra.i?100:rd.pct)+'%'},800);
+ suena(r);setTimeout(()=>{if(!d.isConnected)return;chispas(d.querySelector('canvas'),getComputedStyle(d).getPropertyValue('--rz'),50+r*35);if(navigator.vibrate)navigator.vibrate(r>2?[60,50,60,50,160]:[40,40,80]);$('celbar').style.width=100*(antes+1)/l.length+'%'},800);
  d.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.isla){V[id].i=AJ.isla=V[id].i===t.dataset.isla?'':t.dataset.isla;guarda();d.querySelectorAll('[data-isla]').forEach(b=>b.setAttribute('aria-pressed',V[id].i===b.dataset.isla))}
   else if('env' in t.dataset)envia(id);
@@ -229,7 +215,7 @@ async function envia(id){
  g.strokeStyle=col;g.lineWidth=28;g.strokeRect(14,14,W-28,H-28);
  g.fillStyle='#D6A95A';g.fillRect(28,28,150,60);g.fillStyle='#2a1d05';g.font='600 34px monospace';g.fillText('Nº '+e.num,44,70);
  let t=62;g.fillStyle='#fff';do{g.font=`800 ${t}px Fraunces, serif`}while(g.measureText(e[3]).width>W-110&&(t-=2)>30);g.fillText(e[3],54,H-130);
- g.fillStyle=col;g.font='600 28px monospace';g.fillText(RZ[e[14]][0].toUpperCase()+(V[id]?.i?' · '+V[id].i:''),56,H-82);
+ g.fillStyle=col;g.font='600 28px monospace';g.fillText(RZ[e[14]].toUpperCase()+(V[id]?.i?' · '+V[id].i:''),56,H-82);
  g.fillStyle='#ffffffaa';g.font='22px monospace';g.fillText(src?'Cromos de Cabo Verde · foto mía':('Cromos de Cabo Verde · foto: '+(e[13][0][1].split(',')[0])).slice(0,58),56,H-44);
  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)),f=new File([blob],'cromo-'+e.num+'.jpg',{type:'image/jpeg'});
  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text:'¡He visto: '+e[3]+'!'});return}}catch(err){if(err.name==='AbortError')return}
@@ -255,10 +241,15 @@ function test(){
 }
 
 /* ---------- eventos de las pantallas ---------- */
-const ir=p=>{pag=p;F.q='';F.ver='t';$('aviso').hidden=true;pinta(true)};
+const ir=p=>{pag=p;F.q='';F.ver='t';pinta(true)};
 $('nav').onclick=ev=>{const b=ev.target.closest('button');if(b)ir(b.dataset.p)};
 $('main').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
- if(d.t){if(V[d.t])ficha(d.t);else marca(d.t,t)}
+ if(d.id){ID={k:d.id,r:{},c:[]};history.pushState({id:1},'');ir('id')}
+ else if(d.q){ID.r[d.q]=ID.r[d.q]===d.o?'':d.o;if(!ID.r[d.q])delete ID.r[d.q];pinta()}
+ else if(d.color){ID.c=ID.c.includes(d.color)?ID.c.filter(c=>c!==d.color):[...ID.c,d.color];pinta()}
+ else if(t.id==='volver')history.back();
+ else if(t.id==='limpia'){ID.r={};ID.c=[];pinta()}
+ else if(d.t){if(V[d.t])ficha(d.t);else desbloquea(d.t)}
  else if(d.a)ficha(d.a);
  else if(d.ir)ir(d.ir);
  else if(d.sec){const s=$('s'+d.sec);scrollTo({top:s.getBoundingClientRect().top+scrollY-document.querySelector('.tools').offsetHeight,behavior:'smooth'})}
@@ -280,6 +271,7 @@ $('main').oninput=ev=>{if(ev.target.id==='q'){F.q=ev.target.value;$('cuerpo').in
 const estado=h=>{desc=h;if($('desc'))$('desc').innerHTML=h};
 async function descarga(){
  if(!('serviceWorker' in navigator)||!window.caches){estado('Este navegador no permite usarla sin conexión.');return}
+ if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
  await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});navigator.storage?.persist?.();
  const c=await caches.open('cabo-fotos'),todas=[...E.map(mini),...E.flatMap(e=>e[13].map(f=>'img/'+f[0]+'.webp'))];
  const ya=new Set((await c.keys()).map(r=>r.url)),faltan=todas.filter(u=>!ya.has(new URL(u,location.href).href));
